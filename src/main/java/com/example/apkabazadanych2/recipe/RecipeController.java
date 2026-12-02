@@ -5,7 +5,9 @@ import com.example.apkabazadanych2.junctionTables.recipe.RecipeProductListReposi
 import com.example.apkabazadanych2.junctionTables.recipe.RecipeProductListService;
 import com.example.apkabazadanych2.product.Product;
 import com.example.apkabazadanych2.product.ProductService;
+import com.example.apkabazadanych2.user.User;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -48,9 +50,9 @@ public class RecipeController {
         return recipeProductListService.getRecipeProductWeightList(recipeID);
     }
 
-    @PostMapping(path = "/{userID}")
-    public Recipe addNewRecipe(@RequestBody RecipeAddRequest recipeAddRequest, @PathVariable("userID") Long userID){
-        Recipe addedRecipe =  recipeService.addRecipe(recipeAddRequest.recipe, userID);
+    @PostMapping
+    public Recipe addNewRecipe(@RequestBody RecipeAddRequest recipeAddRequest, @AuthenticationPrincipal User user){
+        Recipe addedRecipe =  recipeService.addRecipe(recipeAddRequest.recipe, user.ID_User);
         recipeProductListService.addRecipeProductList(recipeAddRequest.productIDs, addedRecipe.ID_Recipe, recipeAddRequest.weights);
         return recipeAddRequest.recipe;
     }

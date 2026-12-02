@@ -53,6 +53,9 @@ public class UserService implements UserDetailsService {
                 user.setGoalProtein(User.DEFAULT_GOAL_PROTEIN);
                 user.setGoalFat(User.DEFAULT_GOAL_FAT);
                 user.setGoalCarbs(User.DEFAULT_GOAL_CARBS);
+                user.setEnabled(false);
+                user.setLocked(false);
+                user.setUserRole(UserRole.USER);
                 userRepository.save(user);
 
                 String token =  UUID.randomUUID().toString();

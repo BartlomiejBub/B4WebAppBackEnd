@@ -1,6 +1,7 @@
 package com.example.apkabazadanych2.security.config;
 
 import com.example.apkabazadanych2.user.UserService;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,7 +36,9 @@ public class JwtFilter extends OncePerRequestFilter {
 
         if(authHeader != null && authHeader.startsWith("Bearer ")) {
             authToken = authHeader.substring(7);
-            username = jwtService.extractUsername(authToken);
+            try {
+                username = jwtService.extractUsername(authToken);
+            } catch (JwtException e) {}
         }
 
         if(username != null && SecurityContextHolder.getContext().getAuthentication() == null) {

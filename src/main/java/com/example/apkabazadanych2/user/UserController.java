@@ -3,6 +3,7 @@ package com.example.apkabazadanych2.user;
 import com.example.apkabazadanych2.security.AuthenticationService;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -46,14 +47,15 @@ public class UserController {
     @GetMapping(path = "/{userLogin}")
     public Optional<User> getUser(@PathVariable("userLogin") String userLogin){return userService.getUser(userLogin);}
 
-    @GetMapping(path = "/{userId}/goals")
-    public UserGoals getGoals(@PathVariable("userId") Long userId){
-        return userService.getGoals(userId);
+    // "me" = the user from the JWT token, so nobody can read or change someone else's goals
+    @GetMapping(path = "/me/goals")
+    public UserGoals getGoals(@AuthenticationPrincipal User user){
+        return userService.getGoals(user.ID_User);
     }
 
-    @PutMapping(path = "/{userId}/goals")
-    public UserGoals updateGoals(@PathVariable("userId") Long userId, @RequestBody UserGoals goals){
-        return userService.updateGoals(userId, goals);
+    @PutMapping(path = "/me/goals")
+    public UserGoals updateGoals(@AuthenticationPrincipal User user, @RequestBody UserGoals goals){
+        return userService.updateGoals(user.ID_User, goals);
     }
 
     @PostMapping(path = "/login/try")

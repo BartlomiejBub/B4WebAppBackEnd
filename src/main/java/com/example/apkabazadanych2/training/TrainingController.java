@@ -15,8 +15,10 @@ import com.example.apkabazadanych2.recipe.Recipe;
 import com.example.apkabazadanych2.recipe.RecipeAddRequest;
 import com.example.apkabazadanych2.recipe.RecipeRepository;
 import com.example.apkabazadanych2.recipe.RecipeService;
+import com.example.apkabazadanych2.user.User;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -52,9 +54,9 @@ public class TrainingController {
         return trainingExerciseListService.getTrainingExercisesList();
     }
 
-    @PostMapping(path = "/{userID}")
-    public Training addNewTraining(@RequestBody TrainingAddRequest trainingAddRequest, @PathVariable("userID") Long userID){
-        Training addedTraining =  trainingService.addTraining(trainingAddRequest.training, userID);
+    @PostMapping
+    public Training addNewTraining(@RequestBody TrainingAddRequest trainingAddRequest, @AuthenticationPrincipal User user){
+        Training addedTraining =  trainingService.addTraining(trainingAddRequest.training, user.ID_User);
         trainingExerciseListService.addTrainingExerciseList(trainingAddRequest.exercisesIDs, addedTraining.ID_Training, trainingAddRequest.reps);
         return trainingAddRequest.training;
     }

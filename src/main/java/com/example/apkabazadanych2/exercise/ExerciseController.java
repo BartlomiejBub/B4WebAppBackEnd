@@ -2,7 +2,9 @@ package com.example.apkabazadanych2.exercise;
 
 import com.example.apkabazadanych2.product.Product;
 import com.example.apkabazadanych2.product.ProductService;
+import com.example.apkabazadanych2.user.User;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,9 +27,9 @@ public class ExerciseController {
         return exerciseService.getExercises();
     }
 
-    @PostMapping(path = "/{userID}")
-    public Exercise addNewExerciseWithUserIdentity(@RequestBody Exercise exercise, @PathVariable("userID") Long userID) {
-        exerciseService.addNewExercise(exercise, userID);
+    @PostMapping
+    public Exercise addNewExerciseWithUserIdentity(@RequestBody Exercise exercise, @AuthenticationPrincipal User user) {
+        exerciseService.addNewExercise(exercise, user.ID_User);
         return exercise;
     }
 

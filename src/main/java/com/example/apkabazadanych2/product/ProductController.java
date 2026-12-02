@@ -1,6 +1,8 @@
 package com.example.apkabazadanych2.product;
 
+import com.example.apkabazadanych2.user.User;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,9 +25,9 @@ public class ProductController {
         return productService.getProducts();
     }
 
-    @PostMapping(path = "/{userID}")
-    public Product addNewProductWithUserIdentity(@RequestBody Product product, @PathVariable("userID") Long userID) {
-        productService.addNewProduct(product, userID);
+    @PostMapping
+    public Product addNewProductWithUserIdentity(@RequestBody Product product, @AuthenticationPrincipal User user) {
+        productService.addNewProduct(product, user.ID_User);
         return product;
     }
 
