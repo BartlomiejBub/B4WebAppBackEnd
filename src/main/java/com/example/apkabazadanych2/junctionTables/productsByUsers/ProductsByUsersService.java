@@ -39,9 +39,9 @@ public class ProductsByUsersService {
         productsByUsersRepository.deleteById(productID);
     }
 
-    public void addNewProductByUsers(ProductByUserAddRequest productByUserAddRequest){
+    public ProductsByUsers addNewProductByUsers(ProductByUserAddRequest productByUserAddRequest){
         ProductsByUsers productByUser = new ProductsByUsers(null, userRepository.getReferenceById(productByUserAddRequest.userID), productRepository.getReferenceById(productByUserAddRequest.productID), productByUserAddRequest.date, productByUserAddRequest.weight, productByUserAddRequest.time);
-        productsByUsersRepository.save(productByUser);
+        return productsByUsersRepository.save(productByUser);
     }
 
 }

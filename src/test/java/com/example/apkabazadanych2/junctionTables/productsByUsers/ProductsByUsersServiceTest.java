@@ -15,6 +15,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import static java.util.Optional.empty;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 
@@ -31,12 +32,14 @@ class ProductsByUsersServiceTest {
     @InjectMocks
     private ProductsByUsersService productsByUsersService;
 
+    User user = new User();
+    Product product = new Product(null, "Product", 200.0, 10.0, 5.0, 30.0, 100L, "123123123", user);
+    LocalDate date = LocalDate.of(2026, 12, 6);
+    ProductsByUsers productsByUsers = new ProductsByUsers(null, user, product, date, 150L, 1L);
+    ProductByUserAddRequest productByUserAddRequest = new ProductByUserAddRequest(date, 1L, 1L, 150L, 1L);
+
     @Test
     void checkingMacrosCalculation() {
-        LocalDate date = LocalDate.of(2026, 12, 6);
-        User user = new User();
-        Product product = new Product(null, "Product", 200.0, 10.0, 5.0, 30.0, 100L, "123123123", user);
-        ProductsByUsers productsByUsers = new ProductsByUsers(null, user, product, date, 150L, 1L);
 
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
         when(productsByUsersRepository.findByUserAndDate(user,date)).thenReturn( List.of(productsByUsers));
@@ -44,11 +47,29 @@ class ProductsByUsersServiceTest {
         List<ProductsByUsersResponse> actualList = productsByUsersService.findByUserAndDate(1L, date);
         Double actual = actualList.getFirst().caloriesCalculated;
 
-
         assertEquals(300.0 , actual);
     }
 
     @Test
+    void checkingUserNotFound(){
+            when(userRepository.findById(2L)).thenReturn(Optional.empty());
+            Exception actual = null;
+            try {
+                List<ProductsByUsersResponse> actualList = productsByUsersService.findByUserAndDate(2L, date);
+            } catch (Exception e) {
+                actual = e;
+            }
+            assertNotNull(actual);
+    }
+
+    @Test
     void addNewProductByUsers() {
+        when(userRepository.getReferenceById(1L)).thenReturn(user);
+        when(productRepository.getReferenceById(1L)).thenReturn(product);
+        when(productsByUsersRepository.save(productsByUsers)).thenReturn(productsByUsers);
+        ProductsByUsers actual = productsByUsersService.addNewProductByUsers(productByUserAddRequest);
+        ProductsByUsers expected = new ProductsByUsers(null, user, product, date, 150L, 1L);
+        boolean areEqual = actual.equals(expected);
+        assertTrue(areEqual);
     }
 }

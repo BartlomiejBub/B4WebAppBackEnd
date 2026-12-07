@@ -1,5 +1,6 @@
 package com.example.apkabazadanych2.junctionTables.productsByUsers;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -8,6 +9,7 @@ import java.util.Date;
 
 @Getter
 @Setter
+@AllArgsConstructor
 public class ProductByUserAddRequest {
     public LocalDate date;
     public Long userID;
